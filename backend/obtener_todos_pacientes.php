@@ -23,9 +23,13 @@ $sql = "SELECT id_paciente, cedula, nombres, apellidos, telefono, email FROM pac
 if ($result = $conn->query($sql)) {
     $pacientes = array();
     while ($row = $result->fetch_assoc()) {
+        // Descifrar información sensible antes de mandarla al frontend
+        if (!empty($row['telefono'])) {
+            $row['telefono'] = decryptData($row['telefono']);
+        }
         $pacientes[] = $row;
     }
-    
+
     // 4. RESPUESTA
     $response = array(
         'status' => 'success',

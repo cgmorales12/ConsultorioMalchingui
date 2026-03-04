@@ -36,22 +36,58 @@
 
           <ion-item class="ion-margin-bottom">
             <ion-select label="Médico" label-placement="floating" [(ngModel)]="nuevaCita.id_medico" name="medico"
-              required>
+              required (ionChange)="onMedicoChange()">
               <ion-select-option *ngFor="let m of listaMedicos" [value]="m.id_medico">
                 {{ m.nombres }} {{ m.apellidos }} ({{ m.especialidad }})
               </ion-select-option>
             </ion-select>
           </ion-item>
 
-          <ion-item class="ion-margin-bottom">
-            <ion-label position="stacked">Fecha</ion-label>
-            <ion-input type="date" [(ngModel)]="nuevaCita.fecha_cita" name="fecha" required></ion-input>
+          <div *ngIf="nuevaCita.id_medico" class="ion-margin-top ion-margin-bottom">
+            <ion-label class="ion-padding-start" color="primary">
+              <small><b>Seleccione una fecha disponible:</b></small>
+            </ion-label>
+
+            <div class="fechas-container">
+              <div *ngIf="isLoading && fechasHabilitadas.length === 0" class="ion-text-center ion-padding">
+                <ion-spinner name="crescent"></ion-spinner>
+                <p><small>Buscando días disponibles...</small></p>
+              </div>
+
+              <div *ngIf="fechasHabilitadas.length === 0 && !isLoading" class="ion-text-center ion-padding">
+                <ion-note color="danger">
+                  No hay fechas disponibles próximamente para este médico.
+                </ion-note>
+              </div>
+
+              <div class="scroll-x" *ngIf="fechasHabilitadas.length > 0">
+                <div *ngFor="let fecha of fechasHabilitadas" class="fecha-item"
+                  [class.seleccionada]="nuevaCita.fecha_cita === fecha" (click)="seleccionarFechaRapida(fecha)">
+                  <span class="dia-nombre">{{ fecha | date:'EEE':'':'es' }}</span>
+                  <span class="dia-numero">{{ fecha | date:'dd' }}</span>
+                  <span class="mes-nombre">{{ fecha | date:'MMM' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ion-item class="ion-margin-bottom" *ngIf="nuevaCita.fecha_cita && nuevaCita.id_medico">
+            <ion-select label="Horario Disponible" label-placement="floating" [(ngModel)]="nuevaCita.hora_cita"
+              name="hora" required [disabled]="isLoading">
+              <ion-select-option *ngFor="let bloque of disponibilidad" [value]="bloque.hora_inicio">
+                {{ bloque.hora_inicio }}
+              </ion-select-option>
+            </ion-select>
+            <ion-spinner slot="end" name="dots" *ngIf="isLoading"></ion-spinner>
           </ion-item>
 
-          <ion-item class="ion-margin-bottom">
-            <ion-label position="stacked">Hora</ion-label>
-            <ion-input type="time" [(ngModel)]="nuevaCita.hora_cita" name="hora" required></ion-input>
-          </ion-item>
+          <div class="ion-padding-horizontal ion-margin-bottom"
+            *ngIf="nuevaCita.fecha_cita && disponibilidad.length === 0 && !isLoading">
+            <ion-note color="warning">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>Agenda llena para este día. Por favor, elige otra fecha.</span>
+            </ion-note>
+          </div>
 
           <ion-item class="ion-margin-bottom">
             <ion-label position="stacked">Motivo</ion-label>

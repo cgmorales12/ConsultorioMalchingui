@@ -132,7 +132,16 @@ export class GestionDisponibilidadAdminPage implements OnInit {
 
     onUpdate() {
         this.isSaving = true;
-        this.authService.updateDisponibilidad(this.dispEnEdicion).subscribe({
+
+        const dataToSend = {
+            id_disponibilidad: this.dispEnEdicion.id_disponibilidad,
+            id_medico: this.dispEnEdicion.id_medico,
+            fecha_dia: this.dispEnEdicion.fecha_dia,
+            hora_inicio: this.dispEnEdicion.hora_inicio,
+            hora_fin: this.dispEnEdicion.hora_fin
+        };
+
+        this.authService.updateDisponibilidad(dataToSend).subscribe({
             next: (res: any) => {
                 this.isSaving = false;
                 if (res.status === 'success') {

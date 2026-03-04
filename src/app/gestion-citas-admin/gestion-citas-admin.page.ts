@@ -9,13 +9,17 @@
  * 
  * Uso: Administradores.
  */
-import { CommonModule } from '@angular/common';
+import { CommonModule, registerLocaleData } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import localeEs from '@angular/common/locales/es';
+
+registerLocaleData(localeEs);
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../services/auth';
 import { IonicModule, ToastController, AlertController, ModalController } from '@ionic/angular';
 import { format } from 'date-fns'; // Necesario para formatear fechas
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-gestion-citas-admin',
@@ -33,6 +37,9 @@ export class GestionCitasAdminPage implements OnInit {
   estadosCita: any[] = [];
   listaMedicos: any[] = [];
   listaPacientes: any[] = []; // Nuevo: Para el selector de pacientes
+
+  fechasHabilitadas: string[] = [];
+  disponibilidad: any[] = [];
 
   // Modelo para la edición
   citaEnEdicion: any = null;
@@ -57,7 +64,8 @@ export class GestionCitasAdminPage implements OnInit {
     private toastController: ToastController,
     private alertController: AlertController,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -102,6 +110,59 @@ export class GestionCitasAdminPage implements OnInit {
     }
   }
 
+  // --- Consulta de Disponibilidad Dinámica ---
+  onMedicoChange() {
+    this.fechasHabilitadas = [];
+    this.disponibilidad = [];
+    this.nuevaCita.fecha_cita = '';
+    this.nuevaCita.hora_cita = '';
+
+    if (this.nuevaCita.id_medico) {
+      this.isLoading = true;
+      this.authService.getDisponibilidadByMedico(this.nuevaCita.id_medico).subscribe({
+        next: (res: any) => {
+          this.isLoading = false;
+          if (res.status === 'success' && res.data) {
+            this.fechasHabilitadas = res.data.map((item: any) =>
+              item.fecha_dia.trim().replace(/-/g, '/')
+            );
+            this.cdr.detectChanges();
+          }
+        },
+        error: () => {
+          this.isLoading = false;
+          this.presentToast('Error al obtener disponibilidad.', 'danger');
+        }
+      });
+    }
+  }
+
+  seleccionarFechaRapida(fecha: string) {
+    this.nuevaCita.fecha_cita = fecha;
+    this.nuevaCita.hora_cita = '';
+    this.disponibilidad = [];
+    this.loadHorasDisponibles(fecha);
+  }
+
+  loadHorasDisponibles(fecha: string) {
+    if (!this.nuevaCita.id_medico) return;
+
+    const fechaDB = fecha.replace(/\//g, '-');
+    this.isLoading = true;
+    this.authService.getDisponibilidad(fechaDB, this.nuevaCita.id_medico).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
+        if (res.status === 'success') {
+          this.disponibilidad = res.data || [];
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+        this.presentToast('Error al cargar horarios.', 'danger');
+      }
+    });
+  }
+
   // --- Consulta de Citas (CRUD: Read) ---
   loadCitasList() {
     this.isLoading = true;
@@ -133,13 +194,25 @@ export class GestionCitasAdminPage implements OnInit {
     this.isSaving = true;
     this.message = 'Agendando cita...';
 
-    // Preparar datos (backend espera id_paciente, id_medico, fecha, hora, motivo)
+    // Formatear correctamente
+    const fechaFormat = this.nuevaCita.fecha_cita ? this.nuevaCita.fecha_cita.replace(/\//g, '-') : '';
+
+    let id_disponibilidad = null;
+    const slotSeleccionado = this.disponibilidad.find(d => d.hora_inicio === this.nuevaCita.hora_cita);
+    if (slotSeleccionado) {
+      id_disponibilidad = slotSeleccionado.id_disponibilidad;
+    }
+
+    // Preparar datos (backend espera id_paciente, id_medico, fecha_cita, hora_cita, motivo)
     const data = {
       id_paciente: this.nuevaCita.id_paciente,
       id_medico: this.nuevaCita.id_medico,
-      fecha: this.nuevaCita.fecha_cita,
-      hora: this.nuevaCita.hora_cita,
-      motivo: this.nuevaCita.motivo
+      fecha_cita: fechaFormat,
+      hora_cita: this.nuevaCita.hora_cita,
+      motivo: this.nuevaCita.motivo,
+      id_disponibilidad: id_disponibilidad,
+      id_usuario_accion: this.authService.getSession().id_usuario, // Administrador
+      tipo_usuario: 'sistema'
     };
 
     this.authService.agendarCita(data).subscribe({

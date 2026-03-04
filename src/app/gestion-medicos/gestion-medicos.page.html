@@ -54,22 +54,28 @@
               placeholder="Ej: 0991234567"></ion-input>
           </ion-item>
 
-          <ion-item-divider class="ion-margin-top" *ngIf="accion === 'editar-form'">
-            <ion-label>Credenciales de Acceso</ion-label>
+          <ion-item-divider class="ion-margin-top">
+            <ion-label>Credenciales de Acceso al Sistema</ion-label>
           </ion-item-divider>
 
-          <ion-item class="ion-margin-bottom" *ngIf="accion === 'editar-form'">
-            <ion-label position="stacked">Usuario (Email/User) <ion-text color="danger">*</ion-text></ion-label>
+          <ion-item class="ion-margin-bottom">
+            <ion-label position="stacked">Usuario (Login) <ion-text color="danger">*</ion-text></ion-label>
             <ion-input [(ngModel)]="medico.usuario" name="usuario" required type="text"
-              [disabled]="accion === 'editar-form'"></ion-input>
-            <ion-note slot="helper" *ngIf="accion === 'editar-form'">El usuario no se puede modificar.</ion-note>
+              [disabled]="accion === 'editar-form'" placeholder="Ej: luis.gomez"></ion-input>
+            <ion-note slot="helper" *ngIf="accion === 'crear'">Si se deja vacío, se auto-generará con la
+              cédula.</ion-note>
+            <ion-note slot="helper" *ngIf="accion === 'editar-form'">El nombre de usuario no se puede
+              modificar.</ion-note>
           </ion-item>
 
-          <ion-item class="ion-margin-bottom" *ngIf="accion === 'editar-form'">
+          <ion-item class="ion-margin-bottom">
             <ion-label position="stacked">Contraseña {{ accion === 'editar-form' ? '(Opcional)' : '*' }}</ion-label>
             <ion-input [(ngModel)]="medico.clave" name="clave" type="password"
-              placeholder="Ingrese nueva contraseña"></ion-input>
-            <ion-note slot="helper" *ngIf="accion === 'editar-form'">Dejar en blanco para mantener la actual.</ion-note>
+              placeholder="Ingrese la contraseña"></ion-input>
+            <ion-note slot="helper" *ngIf="accion === 'crear'">Si se deja vacío, se auto-generará con la
+              cédula.</ion-note>
+            <ion-note slot="helper" *ngIf="accion === 'editar-form'">Deje en blanco para mantener la clave
+              actual.</ion-note>
           </ion-item>
 
           <ion-button expand="block" type="submit" class="ion-margin-top"
@@ -101,11 +107,6 @@
 
               <!-- Botones directos si no se quiere deslizar -->
               <ion-buttons slot="end">
-                <!-- 🚨 NUEVO: Botón para gestionar horarios (Solo en modificar) -->
-                <ion-button *ngIf="accion === 'modificar'" color="tertiary" (click)="onGestionarHorarios(medico)">
-                  <ion-icon name="time-outline" slot="icon-only"></ion-icon>
-                </ion-button>
-
                 <ion-button *ngIf="accion === 'modificar'" color="secondary" (click)="onEdit(medico)">
                   <ion-icon name="create-outline" slot="icon-only"></ion-icon>
                 </ion-button>

@@ -80,7 +80,7 @@ export class AuthService {
   private getAllCitasUrl = this.buildUrl('/obtener_todas_citas.php');
   private getAllDisponibilidadUrl = this.buildUrl('/obtener_toda_disponibilidad.php');
   private createDisponibilidadUrl = this.buildUrl('/crear_disponibilidad.php');
-  private updateDisponibilidadUrl = this.buildUrl('/update_disponibilidad.php');
+  private updateDisponibilidadUrl = this.buildUrl('/actualizar_disponibilidad.php');
   private deleteDisponibilidadUrl = this.buildUrl('/eliminar_disponibilidad.php');
   private getAllUsuariosUrl = this.buildUrl('/obtener_todos_usuarios.php');
   private createUsuarioUrl = this.buildUrl('/crear_usuario.php');
@@ -191,7 +191,10 @@ export class AuthService {
   }
 
   deleteMedico(data: any): Observable<any> {
-    return this.http.post(this.deleteMedicoUrl, { id_medico: data.id_medico || data }, this.httpOptions);
+    return this.http.post(this.deleteMedicoUrl, {
+      id_medico: data.id_medico || data,
+      id_usuario: data.id_usuario
+    }, this.httpOptions);
   }
 
   getHistorialPaciente(id_paciente: number): Observable<any> {

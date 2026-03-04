@@ -28,11 +28,11 @@ export class GestionLoginUsuariosPage implements OnInit {
   accion: string = 'crear'; // Default, will be overwritten
   pageTitle: string = 'Gestión de Usuarios';
 
-  // Modelo para la creación de usuario de Sistema
+  // Modelo para la creación de usuario Médico
   nuevoUsuario: any = {
     usuario: '',
     clave: '',
-    rol: 'administrador', // Default check
+    rol: 'medico', // Siempre será médico
     id_medico: null
   };
 
@@ -92,8 +92,9 @@ export class GestionLoginUsuariosPage implements OnInit {
         this.isLoading = false;
 
         if (res.status === 'success') {
-          this.listaUsuarios = res.data || [];
-          this.message = res.data.length > 0 ? null : res.message;
+          // Filtrar para asegurar que solo se muestren médicos
+          this.listaUsuarios = (res.data || []).filter((u: any) => u.nombre_rol?.toLowerCase() === 'medico' || u.id_rol === 2);
+          this.message = this.listaUsuarios.length > 0 ? null : res.message;
         } else {
           this.message = res.message;
           this.error = true;
@@ -115,34 +116,32 @@ export class GestionLoginUsuariosPage implements OnInit {
     if (this.accion !== 'crear') return;
 
     // Validaciones
-    if (this.nuevoUsuario.rol === 'medico') {
-      if (!this.nuevoUsuario.id_medico) {
-        this.presentToast('Debe seleccionar un médico.', 'warning');
-        return;
-      }
+    if (!this.nuevoUsuario.id_medico) {
+      this.presentToast('Debe seleccionar un médico.', 'warning');
+      return;
+    }
 
-      // Verificar si el médico ya tiene usuario
-      const medicoSeleccionado = this.listaMedicos.find(m => m.id_medico === this.nuevoUsuario.id_medico);
-      if (medicoSeleccionado && medicoSeleccionado.usuario && medicoSeleccionado.id_usuario) {
-        this.alertController.create({
-          header: 'Médico ya tiene usuario',
-          message: `El Dr. ${medicoSeleccionado.nombres} ${medicoSeleccionado.apellidos} ya cuenta con el usuario: "${medicoSeleccionado.usuario}".\n\nNo es posible crear otro. Por favor, vaya a 'Modificar' si desea cambiar su contraseña.`,
-          buttons: ['OK']
-        }).then(alert => alert.present());
-        return;
-      }
+    // Verificar si el médico ya tiene usuario
+    const medicoSeleccionado = this.listaMedicos.find(m => m.id_medico === this.nuevoUsuario.id_medico);
+    if (medicoSeleccionado && medicoSeleccionado.usuario && medicoSeleccionado.id_usuario) {
+      this.alertController.create({
+        header: 'Médico ya tiene usuario',
+        message: `El Dr. ${medicoSeleccionado.nombres} ${medicoSeleccionado.apellidos} ya cuenta con el usuario: "${medicoSeleccionado.usuario}".\n\nNo es posible crear otro. Por favor, vaya a 'Modificar' si desea cambiar su contraseña.`,
+        buttons: ['OK']
+      }).then(alert => alert.present());
+      return;
     }
 
     this.isSaving = true;
     this.message = 'Creando usuario...';
     this.error = false;
 
-    // Preparar payload
+    // Preparar payload exclusivo para médico
     const payload = {
       usuario: this.nuevoUsuario.usuario,
       clave: this.nuevoUsuario.clave,
-      id_rol: this.nuevoUsuario.rol === 'medico' ? 2 : 1, // 1=Admin, 2=Medico
-      id_medico: this.nuevoUsuario.rol === 'medico' ? this.nuevoUsuario.id_medico : null
+      id_rol: 2, // 2=Medico
+      id_medico: this.nuevoUsuario.id_medico
     };
 
     this.authService.createSistemaUser(payload).subscribe({
@@ -151,7 +150,7 @@ export class GestionLoginUsuariosPage implements OnInit {
         if (res.status === 'success') {
           this.presentToast(res.message, 'success');
           // Reset completo
-          this.nuevoUsuario = { usuario: '', clave: '', rol: 'administrador', id_medico: null };
+          this.nuevoUsuario = { usuario: '', clave: '', rol: 'medico', id_medico: null };
           this.router.navigate(['/sistema']);
         } else {
           this.message = res.message;

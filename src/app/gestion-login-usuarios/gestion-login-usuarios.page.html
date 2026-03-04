@@ -20,20 +20,15 @@
   <div *ngIf="accion === 'crear' && !isLoading">
     <ion-card>
       <ion-card-header>
-        <ion-card-title>Registrar Nuevo Usuario</ion-card-title>
+        <ion-card-title>Registrar Login de Médico</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <form (ngSubmit)="onCreateSistemaUser()">
 
-          <ion-item class="ion-margin-bottom">
-            <ion-select label="Tipo de Usuario" label-placement="floating" [(ngModel)]="nuevoUsuario.rol" name="rol"
-              required>
-              <ion-select-option value="administrador">Administrador de Sistema</ion-select-option>
-              <ion-select-option value="medico">Médico (Asignar a Doctor)</ion-select-option>
-            </ion-select>
-          </ion-item>
+          <!-- Campo de rol oculto, siempre será médico -->
+          <input type="hidden" [(ngModel)]="nuevoUsuario.rol" name="rol" value="medico" />
 
-          <ion-item class="ion-margin-bottom" *ngIf="nuevoUsuario.rol === 'medico'">
+          <ion-item class="ion-margin-bottom">
             <ion-select label="Seleccionar Médico" label-placement="floating" [(ngModel)]="nuevoUsuario.id_medico"
               name="id_medico" required>
               <ion-select-option *ngFor="let m of listaMedicos" [value]="m.id_medico">
@@ -41,7 +36,7 @@
                 <span *ngIf="m.usuario"> - [Tiene Usuario]</span>
               </ion-select-option>
             </ion-select>
-            <ion-note slot="helper" color="warning" *ngIf="nuevoUsuario.rol === 'medico'">
+            <ion-note slot="helper" color="warning">
               Asignará credenciales a este médico.
             </ion-note>
           </ion-item>

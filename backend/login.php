@@ -44,8 +44,8 @@ if (isset($data['usuario']) && isset($data['clave'])) {
         if ($result->num_rows == 1) {
             $row = $result->fetch_assoc();
 
-            // Verificación de contraseña (comparación directa)
-            if ($clave === $row['clave']) {
+            // Verificación de contraseña mediante SHA-256 (Bcrypt)
+            if (password_verify($clave, $row['clave'])) {
                 $response = array(
                     'status' => 'success',
                     'message' => 'Autenticación exitosa.',

@@ -36,8 +36,10 @@
       </ion-item>
 
       <ion-item lines="full" class="ion-margin-bottom">
-        <ion-label position="stacked">Correo Electrónico</ion-label>
-        <ion-input type="email" [(ngModel)]="correo" placeholder="usuario@ejemplo.com"></ion-input>
+        <ion-input label="Correo Electrónico" label-placement="stacked" type="password" [(ngModel)]="correo"
+          placeholder="usuario@ejemplo.com">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
       </ion-item>
 
       <ion-button expand="block" color="secondary" (click)="ingresar()" class="ion-margin-top">

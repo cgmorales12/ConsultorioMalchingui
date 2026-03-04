@@ -110,14 +110,18 @@ export class GestionMedicosPage implements OnInit {
   // Lógica de Creación (Llama a create_medico.php)
   createMedico() {
     // Validación básica antes de enviar
-    if (!this.medico.cedula_profesional) {
-      this.presentToast('La Cédula Profesional es obligatoria para generar el usuario.', 'warning');
+    if (!this.medico.cedula_profesional && (!this.medico.usuario || !this.medico.clave)) {
+      this.presentToast('Debe ingresar un Usuario y Contraseña, o bien la Cédula Profesional para generarlos automáticamente.', 'warning');
       return;
     }
 
-    // Auto-generar credenciales usando la cédula
-    this.medico.usuario = this.medico.cedula_profesional;
-    this.medico.clave = this.medico.cedula_profesional;
+    // Auto-generar credenciales usando la cédula si se dejaron en blanco
+    if (!this.medico.usuario?.trim()) {
+      this.medico.usuario = this.medico.cedula_profesional;
+    }
+    if (!this.medico.clave) {
+      this.medico.clave = this.medico.cedula_profesional;
+    }
 
     this.isLoading = true;
     this.message = 'Guardando médico...';
@@ -175,15 +179,6 @@ export class GestionMedicosPage implements OnInit {
         console.error('Error al actualizar médico:', err);
       }
     });
-  }
-
-  // 🚨 NUEVO: Navegar a la gestión de disponibilidad con el ID CORRECTO
-  /**
-   * Navega a la pantalla de disponibilidad enviando el id_medico.
-   * Esto corrige el error de Foreign Key al usar el ID correcto.
-   */
-  onGestionarHorarios(medico: any) {
-    this.router.navigate(['/gestion-disponibilidad-medico', { id_medico_admin: medico.id_medico }]);
   }
 
   // Carga los datos del médico seleccionado en el formulario
