@@ -24,3 +24,7 @@ Thumbs.db
 # Ignorar caché de Angular
 
 .angular/
+
+# Despliegue InfinityFree
+infinityfree_deploy/
+htdocs_para_infinityfree.zip
