@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * descomprimir.php
  * Extractor automático en un clic para InfinityFree (Consultorio Luz y Vida).
@@ -6,7 +6,7 @@
  */
 
 $versionDespliegue = 'v2.5.2';
-$fechaDespliegue   = '04/12/2026 11:40';
+$fechaDespliegue   = '04/12/2026 11:46';
 $archivoZip        = __DIR__ . '/htdocs_para_infinityfree.zip';
 
 // 1. Extracción de Archivos
@@ -169,3 +169,4 @@ header('Content-Type: text/html; charset=utf-8');
   </div>
 </body>
 </html>
+

@@ -77,10 +77,10 @@ foreach ($rutasEnv as $rutaEnv) {
 
 if (!$is_local) {
     // Entorno de Producción (InfinityFree) - Leído desde variables de entorno (.env)
-    define('DB_SERVER', getenv('DB_SERVER') ?: 'sql107.infinityfree.com');
-    define('DB_USER', getenv('DB_USER') ?: 'if0_42958667');
-    define('DB_PASS', getenv('DB_PASS') ?: '');
-    define('DB_NAME', getenv('DB_NAME') ?: 'if0_42958667_consultorio');
+    define('DB_SERVER', ($_ENV['DB_SERVER'] ?? getenv('DB_SERVER')) ?: 'sql107.infinityfree.com');
+    define('DB_USER', ($_ENV['DB_USER'] ?? getenv('DB_USER')) ?: 'if0_42958667');
+    define('DB_PASS', ($_ENV['DB_PASS'] ?? getenv('DB_PASS')) ?: '');
+    define('DB_NAME', ($_ENV['DB_NAME'] ?? getenv('DB_NAME')) ?: 'if0_42958667_consultorio');
 } else {
     // Entorno Local (XAMPP - localhost, 127.0.0.1, IP de red local como 192.168.0.117)
     define('DB_SERVER', '127.0.0.1');
