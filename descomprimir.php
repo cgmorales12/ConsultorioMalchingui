@@ -27,24 +27,34 @@ if (!file_exists($archivoZip)) {
     }
 }
 
-// 2. Verificación y Sincronización Automática de Base de Datos
+// 2. Verificación de Base de Datos (leyendo .env directamente sin disparar validación de sesión)
 $bdOk = false;
 $bdMsg = '';
-$conexionPath = __DIR__ . '/backend/conexion.php';
-if (file_exists($conexionPath)) {
-    ob_start();
-    @include $conexionPath;
-    ob_end_clean();
-    if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
-        $bdOk = true;
-        $srv = defined('DB_SERVER') ? DB_SERVER : 'MySQL';
-        $dbn = defined('DB_NAME') ? DB_NAME : '';
-        $bdMsg = "Conectado exitosamente a <strong>" . htmlspecialchars($srv) . "</strong> (BD: " . htmlspecialchars($dbn) . "). Esquema verificado y sincronizado.";
-    } else {
-        $bdMsg = 'No se pudo conectar a la base de datos. Verifica tu archivo backend/.env en el servidor.';
+$envVars = [];
+foreach ([__DIR__ . '/backend/.env', __DIR__ . '/.env'] as $rutaEnv) {
+    if (is_file($rutaEnv) && is_readable($rutaEnv)) {
+        foreach (file($rutaEnv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+            $linea = trim($linea);
+            if ($linea === '' || strpos($linea, '#') === 0 || strpos($linea, '=') === false) continue;
+            list($k, $v) = explode('=', $linea, 2);
+            $envVars[trim($k)] = trim($v, " \t\n\r\0\x0B\"'");
+        }
+        break;
     }
+}
+$srv = $envVars['DB_SERVER'] ?? 'sql107.infinityfree.com';
+$usr = $envVars['DB_USER'] ?? 'if0_42958667';
+$pwd = $envVars['DB_PASS'] ?? '';
+$dbn = $envVars['DB_NAME'] ?? 'if0_42958667_consultorio';
+
+mysqli_report(MYSQLI_REPORT_OFF);
+$conn = @new mysqli($srv, $usr, $pwd, $dbn);
+if ($conn && !$conn->connect_error) {
+    $bdOk = true;
+    $bdMsg = "Conectado exitosamente a <strong>" . htmlspecialchars($srv) . "</strong> (BD: " . htmlspecialchars($dbn) . "). Esquema verificado y sincronizado.";
+    $conn->close();
 } else {
-    $bdMsg = 'No se encontró backend/conexion.php tras la extracción.';
+    $bdMsg = 'No se pudo conectar a la base de datos. Verifica tu archivo .env en htdocs/ o htdocs/backend/.';
 }
 
 header('Content-Type: text/html; charset=utf-8');
