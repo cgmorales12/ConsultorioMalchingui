@@ -18,12 +18,27 @@ if (empty($origin) && !empty($_SERVER['HTTP_REFERER'])) {
         if (!empty($parsedRef['port'])) $origin .= ':' . $parsedRef['port'];
     }
 }
-if (!empty($origin)) {
+// Lista blanca de orígenes permitidos para CORS (Producción y Desarrollo Local)
+$origenesPermitidos = [
+    'https://consultorioluzyvidaec.site.je',
+    'http://consultorioluzyvidaec.site.je',
+    'http://localhost:8100',
+    'http://localhost:4200',
+    'http://localhost',
+    'http://127.0.0.1'
+];
+$esOrigenLocal = (!empty($origin) && (in_array($origin, $origenesPermitidos, true) || preg_match('#^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$#', $origin)));
+
+if ($esOrigenLocal) {
     header("Access-Control-Allow-Origin: $origin", true);
     header('Access-Control-Allow-Credentials: true', true);
+    header('Vary: Origin', true);
 } else {
-    header('Access-Control-Allow-Origin: *', true);
+    header('Access-Control-Allow-Origin: https://consultorioluzyvidaec.site.je', true);
 }
+header('X-Content-Type-Options: nosniff', true);
+header('X-Frame-Options: SAMEORIGIN', true);
+header('Referrer-Policy: strict-origin-when-cross-origin', true);
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS', true);
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Origin, Accept', true);
 header('Access-Control-Max-Age: 86400', true);
