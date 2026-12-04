@@ -1,0 +1,591 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="regresarPanel()">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Gestión de Pacientes</ion-title>
+    <ion-buttons slot="end" *ngIf="puedeCrear">
+      <ion-button (click)="abrirNuevoPaciente()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Nuevo
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Buscador y Filtro -->
+  <ion-searchbar 
+    placeholder="Buscar por cédula, nombre o apellido..." 
+    [(ngModel)]="filtroBusqueda" 
+    (ionInput)="filtrarPacientes()" 
+    show-cancel-button="focus"
+    animated="true"
+    class="ion-margin-bottom">
+  </ion-searchbar>
+
+  <!-- Segmento de Filtro por Grupo de Edad -->
+  <ion-segment [(ngModel)]="filtroGrupoEdad" (ionChange)="filtrarPacientes()" color="secondary" class="ion-margin-bottom">
+    <ion-segment-button value="todos">
+      <ion-label style="font-weight: bold;">Todos</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="infantes">
+      <ion-label style="font-weight: bold;">👶 Infantes (<5)</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="jovenes">
+      <ion-label style="font-weight: bold;">🧒 Jóvenes (5-17)</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="adultos">
+      <ion-label style="font-weight: bold;">🧑 Adultos (18+)</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Barra de Configuración de Visualización -->
+  <div class="ion-text-right ion-margin-bottom" style="margin-top: -10px; margin-bottom: 15px;">
+    <ion-button fill="clear" size="small" (click)="toggleConfigVisualizacion()">
+      <ion-icon name="options-outline" slot="start"></ion-icon>
+      Configurar Campos Vista
+    </ion-button>
+  </div>
+
+  <!-- Panel Interactivo de visualización de campos -->
+  <ion-card *ngIf="mostrarConfigVisualizacion" class="ion-no-margin ion-margin-bottom" style="border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;">
+    <ion-card-header style="padding: 12px 16px;">
+      <ion-card-title style="font-size: 0.95rem; font-weight: bold; color: var(--ion-color-dark); display: flex; align-items: center; gap: 8px; margin: 0;">
+        <ion-icon name="eye-outline" color="secondary"></ion-icon>
+        Campos visibles en las tarjetas
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content style="padding: 0 16px 12px 16px;">
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarNacimiento" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">F. Nacimiento</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarSexo" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Género</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarTipoSangre" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Tipo Sangre</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarTelefono" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Teléfono</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarCorreo" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Correo</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarDireccion" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Dirección</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarUbicacion" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Parroquia/Barrio</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6" size-sm="3">
+            <ion-item lines="none" style="--background: transparent; --min-height: 35px;">
+              <ion-checkbox slot="start" [(ngModel)]="configCampos.mostrarTrabajo" (ionChange)="guardarConfigCampos()"></ion-checkbox>
+              <ion-label style="font-size: 0.85rem;">Empresa/Cargo</ion-label>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Spinner de Carga -->
+  <div class="ion-text-center ion-padding" *ngIf="isLoading && pacientes.length === 0">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Procesando información de pacientes...</p>
+  </div>
+
+  <!-- Error de Carga o Conexión -->
+  <div class="ion-text-center ion-padding" *ngIf="!isLoading && errorCarga">
+    <ion-icon name="cloud-offline-outline" size="large" color="warning"></ion-icon>
+    <p style="color: #dc2626; font-weight: 600; margin: 8px 0 4px 0;">No se pudo conectar con la base de datos</p>
+    <p style="color: var(--ion-color-medium); font-size: 0.9rem; margin-bottom: 12px;">La conexión tardó en responder. Por favor intente recargar.</p>
+    <ion-button fill="outline" color="secondary" size="small" (click)="cargarPacientes(true)">
+      <ion-icon name="reload-outline" slot="start"></ion-icon>
+      Reintentar carga de pacientes
+    </ion-button>
+  </div>
+
+  <!-- Mensaje si no hay resultados -->
+  <div class="ion-text-center ion-padding" *ngIf="!isLoading && !errorCarga && pacientesFiltrados.length === 0">
+    <ion-icon name="people-outline" size="large" color="medium"></ion-icon>
+    <p style="color: var(--ion-color-medium);">No se encontraron pacientes registrados.</p>
+    <ion-button color="secondary" size="small" (click)="abrirNuevoPaciente()" *ngIf="puedeCrear">
+      <ion-icon name="person-add-outline" slot="start"></ion-icon>
+      Registrar Primer Paciente
+    </ion-button>
+  </div>
+
+  <!-- Contador de resultados -->
+  <div *ngIf="!isLoading && pacientesFiltrados.length > 0" class="ion-text-end ion-padding-horizontal" style="margin-bottom: 6px; font-size: 0.85rem; color: #64748b; font-weight: 500;">
+    Mostrando <strong>{{ pacientesVisibles.length }}</strong> de <strong>{{ pacientesFiltrados.length }}</strong> pacientes
+  </div>
+
+  <!-- Listado de Pacientes en Tarjetas con Renderizado Progresivo -->
+  <div *ngIf="!isLoading && pacientesFiltrados.length > 0">
+    <ion-card *ngFor="let p of pacientesVisibles; trackBy: trackByPaciente" class="paciente-card">
+      <ion-card-header>
+        <div class="header-flex">
+          <div class="header-user-info">
+            <ion-avatar class="card-avatar" *ngIf="p.foto">
+              <img [src]="p.foto" loading="lazy" (error)="p.foto = null" alt="Foto Paciente" />
+            </ion-avatar>
+            <div class="card-initials-avatar" *ngIf="!p.foto">
+              {{ p.nombres.charAt(0) }}{{ p.apellidos.charAt(0) }}
+            </div>
+            <div>
+              <ion-card-title class="paciente-title">{{ p.apellidos }}, {{ p.nombres }}</ion-card-title>
+              <ion-card-subtitle class="paciente-subtitle">
+                C.I. / Pasaporte: <strong>{{ p.cedula }}</strong>
+                <ion-badge color="danger" *ngIf="p.cedula_incorrecta == 1 || p.cedula_incorrecta === true" style="margin-left: 8px; font-size: 11px;">
+                  ⚠️ Cédula Provisional / Arreglar
+                </ion-badge>
+              </ion-card-subtitle>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <ion-button fill="clear" color="warning" (click)="restablecerClavePaciente(p)" size="small" *ngIf="esPersonalTic" title="Restablecer Contraseña">
+              <ion-icon name="key-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" color="primary" (click)="editarPaciente(p)" size="small" *ngIf="puedeModificar">
+              <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" color="danger" (click)="confirmarEliminacion(p)" size="small" *ngIf="puedeEliminar">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-grid class="ion-no-padding">
+          <ion-row>
+            <ion-col size="12" size-sm="6">
+              <p *ngIf="configCampos.mostrarNacimiento"><ion-icon name="calendar-outline" color="primary"></ion-icon> Nacimiento: {{ p.fecha_nacimiento }}</p>
+              <p *ngIf="configCampos.mostrarSexo && p.sexo"><ion-icon name="transgender-outline" color="primary"></ion-icon> Género: {{ p.sexo }}</p>
+              <p *ngIf="configCampos.mostrarTipoSangre && p.tipo_sangre"><ion-icon name="water-outline" color="primary"></ion-icon> Tipo de Sangre: <strong>{{ p.tipo_sangre }}</strong></p>
+              <p *ngIf="configCampos.mostrarTelefono"><ion-icon name="call-outline" color="primary"></ion-icon> Teléfono Celular: {{ p.telefono || 'No registrado' }} <span *ngIf="p.telefono_domicilio">| Fijo: {{ p.telefono_domicilio }}</span></p>
+              <p *ngIf="configCampos.mostrarCorreo"><ion-icon name="mail-outline" color="primary"></ion-icon> Correo: {{ p.email || 'No registrado' }}</p>
+            </ion-col>
+            <ion-col size="12" size-sm="6">
+              <p *ngIf="configCampos.mostrarDireccion"><ion-icon name="location-outline" color="primary"></ion-icon> Dirección: {{ p.direccion || 'No registrada' }}</p>
+              <p *ngIf="configCampos.mostrarUbicacion">
+                <ion-icon name="map-outline" color="primary"></ion-icon> Parroquia: 
+                <span *ngIf="p.parroquia !== 'OTRO'">{{ p.parroquia || 'No registrada' }}</span>
+                <span *ngIf="p.parroquia === 'OTRO'" class="alerta-otro-parpadear">
+                  <ion-icon name="warning-outline" style="margin: 0; font-size: 1rem; color: #eb445a; min-width: auto;"></ion-icon> OTRO (Preguntar parroquia)
+                </span>
+              </p>
+              <p *ngIf="configCampos.mostrarUbicacion">
+                <ion-icon name="home-outline" color="primary"></ion-icon> Barrio/Sector: 
+                <span *ngIf="p.barrio_sector !== 'OTRO'">{{ p.barrio_sector || 'No registrado' }}</span>
+                <span *ngIf="p.barrio_sector === 'OTRO'" class="alerta-otro-parpadear">
+                  <ion-icon name="warning-outline" style="margin: 0; font-size: 1rem; color: #eb445a; min-width: auto;"></ion-icon> OTRO (Preguntar barrio)
+                </span>
+              </p>
+              <p *ngIf="configCampos.mostrarTrabajo"><ion-icon name="business-outline" color="primary"></ion-icon> Empresa: {{ p.empresa || 'Ninguna / Independiente' }}</p>
+              <p *ngIf="configCampos.mostrarTrabajo"><ion-icon name="briefcase-outline" color="primary"></ion-icon> Cargo: {{ p.puesto_cargo || 'Ninguno / Desconocido' }}</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Scroll Infinito para carga progresiva fluida -->
+    <ion-infinite-scroll (ionInfinite)="cargarMasPacientes($event)" [disabled]="pacientesVisibles.length >= pacientesFiltrados.length" threshold="150px">
+      <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando más pacientes...">
+      </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </div>
+
+  <!-- MODAL: FORMULARIO CREAR/EDITAR PACIENTE -->
+  <ion-modal [isOpen]="mostrarModal" (didDismiss)="cerrarModal()" class="fullscreen-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>
+            {{ tituloFormulario }}
+            <ion-badge *ngIf="ultimoGuardadoBorrador" class="badge-guardado-vivo ion-margin-start">
+              💾 Guardado {{ ultimoGuardadoBorrador }}
+            </ion-badge>
+          </ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarModal()">
+              <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form #pacienteFormCtrl="ngForm" (ngSubmit)="guardarPaciente()" (input)="onCampoPacienteModificado()" novalidate>
+
+          <!-- BANNER DE BORRADOR RESTAURADO AUTOMÁTICAMENTE -->
+          <div *ngIf="borradorRestauradoInfo" class="alerta-borrador-restaurado ion-margin-bottom">
+            <div class="alerta-borrador-info">
+              <span class="alerta-borrador-icono">💡</span>
+              <div class="alerta-borrador-textos">
+                <strong class="alerta-borrador-titulo">Borrador restaurado automáticamente ({{ borradorRestauradoInfo.hora }})</strong>
+                <span class="alerta-borrador-subtitulo">Se precargaron los datos pendientes del paciente en este equipo.</span>
+              </div>
+            </div>
+            <ion-button size="small" fill="outline" color="danger" class="btn-descartar-borrador" (click)="descartarBorradorPaciente()">
+              <ion-icon name="trash-outline" slot="start"></ion-icon>
+              Descartar
+            </ion-button>
+          </div>
+
+          <!-- Selector de Foto del Rostro -->
+          <div class="photo-upload-container ion-text-center ion-margin-bottom" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+            <div class="avatar-preview-wrapper" style="width: 104px; height: 104px; border-radius: 50%; border: 3px solid var(--ion-color-primary, #3880ff); background: #f4f5f8; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.12);">
+              <img *ngIf="pacienteForm.foto && !isUploadingFoto" [src]="convertirUrlDriveDirecto(pacienteForm.foto)" style="width: 104px; height: 104px; object-fit: cover;" (error)="pacienteForm.foto = ''" alt="Rostro Paciente" />
+              <div *ngIf="!pacienteForm.foto && !isUploadingFoto" style="display: flex; flex-direction: column; align-items: center; color: #92949c;">
+                <ion-icon name="person-outline" style="font-size: 2.8rem; color: #3880ff;"></ion-icon>
+              </div>
+              <div *ngIf="isUploadingFoto" class="avatar-spinner-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <ion-spinner name="crescent" color="primary"></ion-spinner>
+                <span style="font-size: 0.65rem; color: #3880ff; font-weight: 600; margin-top: 4px;">Subiendo...</span>
+              </div>
+            </div>
+
+            <!-- Botones de Selección Directa (Garantiza gesto de usuario síncrono) -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 5px;">
+              <label style="background: #3880ff; color: white; padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                <ion-icon name="camera-outline" style="font-size: 1.1rem;"></ion-icon>
+                Tomar Foto
+                <input type="file" (change)="onFotoChange($event)" accept="image/*" capture="user" style="display: none;" />
+              </label>
+              <label style="background: #10dc60; color: white; padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                <ion-icon name="images-outline" style="font-size: 1.1rem;"></ion-icon>
+                Galería
+                <input type="file" (change)="onFotoChange($event)" accept="image/*" style="display: none;" />
+              </label>
+              <button *ngIf="pacienteForm.foto" type="button" (click)="eliminarFoto()" style="background: #eb445a; color: white; border: none; padding: 7px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                <ion-icon name="trash-outline" style="font-size: 1rem;"></ion-icon>
+                Quitar
+              </button>
+            </div>
+            <ion-note class="ion-text-center block-note" style="font-size: 0.8rem; font-weight: bold; color: #64748b; margin-top: 4px;">
+              Foto de rostro / Expediente y Biometría Facial
+            </ion-note>
+          </div>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['tipo_documento']">
+            <ion-label position="stacked">Tipo de Documento <span style="color: red;">*</span></ion-label>
+            <ion-select [(ngModel)]="pacienteForm.tipo_documento" (ionChange)="checkCedulaDuplicada()" name="tipo_documento" okText="Aceptar" cancelText="Cancelar">
+              <ion-select-option value="cedula">Cédula Ecuatoriana</ion-select-option>
+              <ion-select-option value="pasaporte">Pasaporte / ID Extranjero</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['cedula']">
+            <ion-label position="stacked">{{ pacienteForm.tipo_documento === 'cedula' ? 'Cédula Ecuatoriana' : 'Pasaporte / ID Extranjero' }} <span style="color: red;">*</span></ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.cedula" (ngModelChange)="onCedulaInput()" name="cedula" maxlength="15" [placeholder]="pacienteForm.tipo_documento === 'cedula' ? 'Ej: 1712345678' : 'Ej: A1234567'"></ion-input>
+          </ion-item>
+          
+          <!-- Checkbox Cédula Incorrecta / Provisional -->
+          <ion-item lines="none" style="--background: #fff7ed; border-radius: 8px; border: 1px dashed #fdba74; margin-top: -6px; margin-bottom: 12px; --min-height: 40px;">
+            <ion-checkbox [(ngModel)]="pacienteForm.cedula_incorrecta" name="cedula_incorrecta" color="warning" style="margin-right: 8px;"></ion-checkbox>
+            <ion-label class="ion-text-wrap" style="font-size: 0.85rem; color: #9a3412; font-weight: 600;">
+              ¿Cédula provisional / incorrecta? (Permite registrar temporalmente hasta regularizar)
+            </ion-label>
+          </ion-item>
+          
+          <!-- Alertas para Cédula Ecuatoriana -->
+          <div *ngIf="!pacienteForm.cedula_incorrecta && pacienteForm.tipo_documento === 'cedula' && pacienteForm.cedula && pacienteForm.cedula.length > 0 && pacienteForm.cedula.length < 10" 
+               style="color: #ff9800; font-size: 0.85em; padding-left: 16px; margin-top: -8px; margin-bottom: 12px; font-weight: bold;">
+            ⚠️ La cédula debe tener 10 dígitos (actualmente: {{ pacienteForm.cedula.length }})
+          </div>
+          <div *ngIf="!pacienteForm.cedula_incorrecta && pacienteForm.tipo_documento === 'cedula' && pacienteForm.cedula && pacienteForm.cedula.length === 10 && !isValidCedula(pacienteForm.cedula)" 
+               style="color: red; font-size: 0.85em; padding-left: 16px; margin-top: -8px; margin-bottom: 12px; font-weight: bold;">
+            ⚠️ Cédula ecuatoriana no válida (Marque casilla arriba si es provisional)
+          </div>
+          
+          <!-- Alertas para Pasaporte -->
+          <div *ngIf="pacienteForm.tipo_documento === 'pasaporte' && pacienteForm.cedula && pacienteForm.cedula.length > 0 && pacienteForm.cedula.length < 5" 
+               style="color: #ff9800; font-size: 0.85em; padding-left: 16px; margin-top: -8px; margin-bottom: 12px; font-weight: bold;">
+            ⚠️ El documento debe tener al menos 5 caracteres (actualmente: {{ pacienteForm.cedula.length }})
+          </div>
+          
+          <!-- Alerta de duplicidad general -->
+          <div *ngIf="pacienteForm.cedula && ((pacienteForm.tipo_documento === 'cedula' && pacienteForm.cedula.length === 10 && isValidCedula(pacienteForm.cedula)) || (pacienteForm.tipo_documento === 'pasaporte' && pacienteForm.cedula.length >= 5)) && cedulaDuplicada" 
+               style="color: red; font-size: 0.85em; padding-left: 16px; margin-top: -8px; margin-bottom: 12px; font-weight: bold;">
+            ⚠️ Esta identificación ya está registrada en el sistema.
+          </div>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['nombres']">
+            <ion-label position="stacked">Nombres <span style="color: red;">*</span></ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.nombres" name="nombres" pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+"></ion-input>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['apellidos']">
+            <ion-label position="stacked">Apellidos <span style="color: red;">*</span></ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.apellidos" name="apellidos" pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+"></ion-input>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['fecha_nacimiento']">
+            <ion-label position="stacked">Fecha de Nacimiento <span style="color: red;">*</span></ion-label>
+            <ion-input type="date" [(ngModel)]="pacienteForm.fecha_nacimiento" name="fecha_nacimiento" max="{{ getMaxDate() }}"></ion-input>
+            <ion-note slot="helper" color="primary" *ngIf="pacienteForm.fecha_nacimiento" style="font-weight: 600; font-size: 0.8rem;">
+              🎂 Edad Calculada: {{ calcularEdadAnios(pacienteForm.fecha_nacimiento) }} años ({{ calcularEdadAnios(pacienteForm.fecha_nacimiento) < 18 ? 'Menor de edad / Pediátrico' : (calcularEdadAnios(pacienteForm.fecha_nacimiento) >= 65 ? 'Adulto Mayor' : 'Adulto') }})
+            </ion-note>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['sexo']">
+            <ion-label position="stacked">Género / Sexo <span style="color: red;">*</span></ion-label>
+            <ion-select [(ngModel)]="pacienteForm.sexo" name="sexo" okText="Aceptar" cancelText="Cancelar">
+              <ion-select-option value="Mujer">Mujer</ion-select-option>
+              <ion-select-option value="Hombre">Hombre</ion-select-option>
+              <ion-select-option value="Otro">Otro</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['tipo_sangre']">
+            <ion-label position="stacked">Tipo de Sangre <span style="color: red;">*</span></ion-label>
+            <ion-select [(ngModel)]="pacienteForm.tipo_sangre" name="tipo_sangre" okText="Aceptar" cancelText="Cancelar">
+              <ion-select-option value="No Sabe">No Sabe</ion-select-option>
+              <ion-select-option value="O+">O+</ion-select-option>
+              <ion-select-option value="O-">O-</ion-select-option>
+              <ion-select-option value="A+">A+</ion-select-option>
+              <ion-select-option value="A-">A-</ion-select-option>
+              <ion-select-option value="B+">B+</ion-select-option>
+              <ion-select-option value="B-">B-</ion-select-option>
+              <ion-select-option value="AB+">AB+</ion-select-option>
+              <ion-select-option value="AB-">AB-</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['alergia']">
+            <ion-label position="stacked">Alergia Permanente <span style="color: red;">*</span></ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.alergia" name="alergia" placeholder="Ej: No Sabe, Penicilina, Ninguna..."></ion-input>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['telefono']">
+            <ion-label position="stacked">
+              Teléfono Celular <span style="color: red;">*</span>
+            </ion-label>
+            <ion-input type="tel" [(ngModel)]="pacienteForm.telefono" name="telefono" maxlength="20" placeholder="Ej: 0999999999 (0000000000 si no sabe)"></ion-input>
+            <ion-note slot="helper" color="medium" style="font-size: 0.75rem;">Obligatorio. Si no sabe o no tiene, use 0000000000.</ion-note>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['telefono_domicilio']">
+            <ion-label position="stacked">
+              Teléfono Domicilio <span style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opcional)</span>
+            </ion-label>
+            <ion-input type="tel" [(ngModel)]="pacienteForm.telefono_domicilio" name="telefono_domicilio" maxlength="20" placeholder="Ej: 022158033"></ion-input>
+            <ion-note slot="helper" color="medium" style="font-size: 0.75rem;">Teléfono fijo o de contacto en casa.</ion-note>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['email']">
+            <ion-label position="stacked">
+              Email
+              <span *ngIf="!esMedicoOTic" style="color: red;">*</span>
+              <span *ngIf="esMedicoOTic" style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opcional)</span>
+            </ion-label>
+            <ion-input type="email" [(ngModel)]="pacienteForm.email" name="email" [placeholder]="esMedicoOTic ? 'Ej: correo@ejemplo.com (Opcional)' : 'Ej: NoTiene@NoTiene.com'"></ion-input>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['direccion']">
+            <ion-label position="stacked">
+              Dirección de Domicilio
+              <span *ngIf="!esMedicoOTic" style="color: red;">*</span>
+              <span *ngIf="esMedicoOTic" style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opcional)</span>
+            </ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.direccion" name="direccion" [placeholder]="esMedicoOTic ? 'Dirección de residencia (Opcional)' : 'Dirección completa de domicilio'"></ion-input>
+          </ion-item>
+
+          <!-- Parroquia con Búsqueda Predictiva y Filtrado en Tiempo Real -->
+          <div style="position: relative; margin-bottom: 12px;">
+            <div style="display: flex; align-items: flex-end; gap: 6px;">
+              <ion-item style="flex: 1; --margin-bottom: 0;" [class.parpadear-rojo]="erroresCampos['parroquia']">
+                <ion-label position="stacked">
+                  Parroquia <span style="color: red;">*</span>
+                  <span style="font-size: 0.75rem; color: #64748b; font-weight: normal;">(Escriba palabras para filtrar)</span>
+                </ion-label>
+                <ion-input 
+                  type="text" 
+                  [(ngModel)]="busquedaParroquia" 
+                  name="busquedaParroquia"
+                  (ionInput)="onBuscarParroquia($any($event).target.value)"
+                  (ionFocus)="abrirDropdownParroquia()"
+                  (ionBlur)="cerrarDropdownParroquiaConDelay()"
+                  placeholder="Ej: Calderón, Malchinguí, Tabacundo...">
+                </ion-input>
+                <ion-button *ngIf="busquedaParroquia" slot="end" fill="clear" color="medium" size="small" (click)="limpiarParroquia()" title="Limpiar y ver catálogo completo">
+                  <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              </ion-item>
+              <ion-button fill="outline" color="secondary" (click)="agregarNuevaParroquia()" style="margin-bottom: 4px; height: 38px;" title="Agregar si no sale en la lista">
+                <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+                <span>Agregar</span>
+              </ion-button>
+              <!-- Acciones exclusivas del Personal TIC: Editar o Eliminar del Menú -->
+              <ion-button *ngIf="esPersonalTic && pacienteForm.parroquia && pacienteForm.parroquia !== '__AGREGAR_NUEVA__'" fill="clear" color="warning" (click)="editarParroquiaSeleccionada()" style="margin-bottom: 4px; height: 38px; --padding-start: 6px; --padding-end: 6px;" title="Editar nombre en catálogo (Solo TIC)">
+                <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+              <ion-button *ngIf="esPersonalTic && pacienteForm.parroquia && pacienteForm.parroquia !== '__AGREGAR_NUEVA__'" fill="clear" color="danger" (click)="eliminarParroquiaSeleccionada()" style="margin-bottom: 4px; height: 38px; --padding-start: 6px; --padding-end: 6px;" title="Eliminar del catálogo (Solo TIC)">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </div>
+
+            <!-- Menú Desplegable Flotante de Parroquias Filtradas -->
+            <div class="dropdown-sugerencias-catalogo" *ngIf="mostrarDropdownParroquia">
+              <div class="dropdown-sugerencias-header">
+                <span>📍 Parroquias ({{ parroquiasSugeridas.length }} encontradas)</span>
+                <button type="button" class="btn-cerrar-sugerencias" (mousedown)="mostrarDropdownParroquia = false">✕</button>
+              </div>
+              <div class="dropdown-sugerencias-lista">
+                <div 
+                  class="dropdown-sugerencia-item" 
+                  *ngFor="let parr of parroquiasSugeridas"
+                  [class.item-seleccionado]="parr === pacienteForm.parroquia"
+                  (mousedown)="seleccionarParroquia(parr)"
+                  (touchstart)="seleccionarParroquia(parr)">
+                  <span class="nombre-sugerencia">{{ parr }}</span>
+                  <ion-icon *ngIf="parr === pacienteForm.parroquia" name="checkmark-circle" color="success" style="font-size: 1.15rem;"></ion-icon>
+                </div>
+                <div *ngIf="parroquiasSugeridas.length === 0" class="dropdown-sin-resultados">
+                  <div>No se encontró ninguna parroquia con <strong>"{{ busquedaParroquia }}"</strong></div>
+                  <button type="button" class="btn-agregar-rapido" (mousedown)="agregarParroquiaDesdeBusqueda()" (touchstart)="agregarParroquiaDesdeBusqueda()">
+                    ➕ Registrar "{{ busquedaParroquia | uppercase }}" en el catálogo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barrio o Sector de Vivienda con Búsqueda Predictiva y Filtrado en Tiempo Real -->
+          <div style="position: relative; margin-bottom: 12px;">
+            <div style="display: flex; align-items: flex-end; gap: 6px;">
+              <ion-item style="flex: 1; --margin-bottom: 0;" [class.parpadear-rojo]="erroresCampos['barrio_sector']">
+                <ion-label position="stacked">
+                  Barrio o Sector de Vivienda <span style="color: red;">*</span>
+                  <span style="font-size: 0.75rem; color: #64748b; font-weight: normal;">(Escriba palabras para filtrar)</span>
+                </ion-label>
+                <ion-input 
+                  type="text" 
+                  [(ngModel)]="busquedaBarrio" 
+                  name="busquedaBarrio"
+                  (ionInput)="onBuscarBarrio($any($event).target.value)"
+                  (ionFocus)="abrirDropdownBarrio()"
+                  (ionBlur)="cerrarDropdownBarrioConDelay()"
+                  placeholder="Ej: 24 de Mayo, 4 Esquinas, García Moreno...">
+                </ion-input>
+                <ion-button *ngIf="busquedaBarrio" slot="end" fill="clear" color="medium" size="small" (click)="limpiarBarrio()" title="Limpiar y ver catálogo completo">
+                  <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              </ion-item>
+              <ion-button fill="outline" color="secondary" (click)="agregarNuevoBarrio()" style="margin-bottom: 4px; height: 38px;" title="Agregar si no sale en la lista">
+                <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+                <span>Agregar</span>
+              </ion-button>
+              <!-- Acciones exclusivas del Personal TIC: Editar o Eliminar del Menú -->
+              <ion-button *ngIf="esPersonalTic && pacienteForm.barrio_sector && pacienteForm.barrio_sector !== '__AGREGAR_NUEVO__'" fill="clear" color="warning" (click)="editarBarrioSeleccionado()" style="margin-bottom: 4px; height: 38px; --padding-start: 6px; --padding-end: 6px;" title="Editar nombre en catálogo (Solo TIC)">
+                <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+              <ion-button *ngIf="esPersonalTic && pacienteForm.barrio_sector && pacienteForm.barrio_sector !== '__AGREGAR_NUEVO__'" fill="clear" color="danger" (click)="eliminarBarrioSeleccionado()" style="margin-bottom: 4px; height: 38px; --padding-start: 6px; --padding-end: 6px;" title="Eliminar del catálogo (Solo TIC)">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </div>
+
+            <!-- Menú Desplegable Flotante de Barrios Filtrados -->
+            <div class="dropdown-sugerencias-catalogo" *ngIf="mostrarDropdownBarrio">
+              <div class="dropdown-sugerencias-header">
+                <span>🏡 Barrios / Sectores ({{ barriosSugeridos.length }} encontrados)</span>
+                <button type="button" class="btn-cerrar-sugerencias" (mousedown)="mostrarDropdownBarrio = false">✕</button>
+              </div>
+              <div class="dropdown-sugerencias-lista">
+                <div 
+                  class="dropdown-sugerencia-item" 
+                  *ngFor="let bar of barriosSugeridos"
+                  [class.item-seleccionado]="bar === pacienteForm.barrio_sector"
+                  (mousedown)="seleccionarBarrio(bar)"
+                  (touchstart)="seleccionarBarrio(bar)">
+                  <span class="nombre-sugerencia">{{ bar }}</span>
+                  <ion-icon *ngIf="bar === pacienteForm.barrio_sector" name="checkmark-circle" color="success" style="font-size: 1.15rem;"></ion-icon>
+                </div>
+                <div *ngIf="barriosSugeridos.length === 0" class="dropdown-sin-resultados">
+                  <div>No se encontró ningún barrio con <strong>"{{ busquedaBarrio }}"</strong></div>
+                  <button type="button" class="btn-agregar-rapido" (mousedown)="agregarBarrioDesdeBusqueda()" (touchstart)="agregarBarrioDesdeBusqueda()">
+                    ➕ Registrar "{{ busquedaBarrio | uppercase }}" en el catálogo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['empresa']">
+            <ion-label position="stacked">
+              Empresa de Trabajo
+              <span *ngIf="!esMedicoOTic" style="color: red;">*</span>
+              <span *ngIf="esMedicoOTic" style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opcional)</span>
+            </ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.empresa" name="empresa" [placeholder]="esMedicoOTic ? 'Nombre de empresa (Opcional)' : 'Ej: No Tiene'"></ion-input>
+          </ion-item>
+
+          <ion-item class="ion-margin-bottom" [class.parpadear-rojo]="erroresCampos['puesto_cargo']">
+            <ion-label position="stacked">
+              Puesto o Cargo
+              <span *ngIf="!esMedicoOTic" style="color: red;">*</span>
+              <span *ngIf="esMedicoOTic" style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opcional)</span>
+            </ion-label>
+            <ion-input type="text" [(ngModel)]="pacienteForm.puesto_cargo" name="puesto_cargo" [placeholder]="esMedicoOTic ? 'Puesto de trabajo (Opcional)' : 'Ej: No Tiene'"></ion-input>
+          </ion-item>
+
+          <!-- Autorización / Consentimiento de Datos Personales (Protección de Datos) -->
+          <ion-item lines="none" [class.parpadear-rojo]="erroresCampos['consentimiento_datos']" style="--background: #f8fafc; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 16px; --padding-start: 16px;">
+            <ion-checkbox [(ngModel)]="pacienteForm.consentimiento_datos" name="consentimiento_datos" color="success" style="margin-right: 12px;"></ion-checkbox>
+            <ion-label class="ion-text-wrap" style="font-size: 0.9rem; color: #334155; font-weight: 500;">
+              <strong>Autorización de Datos Personales:</strong> El paciente autoriza y acepta el tratamiento de sus datos de salud para uso exclusivo del consultorio de acuerdo con la Ley. <span style="color: red;">*</span>
+            </ion-label>
+          </ion-item>
+
+          <div class="ion-margin-top">
+            <ion-button expand="block" color="secondary" type="submit" [disabled]="isLoading">
+              <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+              <ion-icon name="save-outline" slot="start" *ngIf="!isLoading"></ion-icon>
+              {{ isLoading ? 'Guardando...' : 'Guardar Paciente' }}
+            </ion-button>
+
+            <!-- Botón para restablecer clave a valor por defecto (Cédula + Iniciales) -->
+            <ion-button *ngIf="pacienteForm.id_paciente" expand="block" color="warning" (click)="restablecerClavePorDefecto()" [disabled]="isLoading" class="ion-margin-top" type="button">
+              <ion-icon name="key-outline" slot="start"></ion-icon>
+              Restablecer Contraseña por Defecto
+            </ion-button>
+
+            <ion-button expand="block" fill="outline" color="medium" (click)="cerrarModal()" class="ion-margin-top">
+              Cancelar
+            </ion-button>
+          </div>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

@@ -35,8 +35,13 @@ if (isset($data['cedula'], $data['nueva_password'])) {
         $conn->query("ALTER TABLE `pacientes` MODIFY COLUMN `telefono` VARCHAR(255) NULL DEFAULT NULL");
     } catch (Exception $e) {}
 
-    $sql_check = "SELECT id_paciente, nombres, apellidos, telefono, fecha_nacimiento FROM pacientes WHERE cedula = '$cedula' LIMIT 1";
-    $result_check = $conn->query($sql_check);
+    $stmt_check = $conn->prepare("SELECT id_paciente, nombres, apellidos, telefono, fecha_nacimiento FROM pacientes WHERE cedula = ? LIMIT 1");
+    $result_check = false;
+    if ($stmt_check) {
+        $stmt_check->bind_param("s", $cedula);
+        $stmt_check->execute();
+        $result_check = $stmt_check->get_result();
+    }
 
     if ($result_check && $result_check->num_rows > 0) {
         $paciente = $result_check->fetch_assoc();
@@ -79,6 +84,11 @@ if (isset($data['cedula'], $data['nueva_password'])) {
                     }
                 }
             }
+        }
+
+        // Validación 3: Restablecimiento directo autorizado por rol TIC (id_rol = 1)
+        if (!empty($data['modo_tic']) && intval($data['id_rol'] ?? ($_SESSION['id_rol'] ?? 0)) === 1) {
+            $identidad_valida = true;
         }
 
         // Validación 2: Mediante token de recuperación en sesión (si existe)
